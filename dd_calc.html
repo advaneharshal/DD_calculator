@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Demand Draft Charges Calculator</title>
+<style>
+  body { font-family: Arial, sans-serif; max-width: 400px; margin: 2em auto; }
+  label, select, input, button { display: block; width: 100%; margin: 10px 0; }
+  #result { margin-top: 20px; font-weight: bold; }
+</style>
+</head>
+<body>
+  <h1>Demand Draft Charges Calculator</h1>
+
+  <label for="bank">Select Bank</label>
+  <select id="bank">
+    <option value="SBI">SBI</option>
+    <option value="HDFC">HDFC</option>
+    <option value="ICICI">ICICI</option>
+    <option value="Axis">Axis Bank</option>
+    <option value="PNB">Punjab National Bank</option>
+  </select>
+
+  <label for="type">Transaction Type</label>
+  <select id="type">
+    <option value="issue">Issue Demand Draft</option>
+    <option value="cancel">Cancel Demand Draft</option>
+  </select>
+
+  <label for="amount">Amount (INR)</label>
+  <input type="number" id="amount" placeholder="Enter amount" min="1" />
+
+  <button onclick="calculateCharges()">Calculate Charges</button>
+
+  <div id="result"></div>
+
+<script>
+  // Example charges based on typical bank fee structures for Demand Drafts
+  // Format: {slabs: [ {min, max, charge} ], cancelChargeFlat}
+  // Charges may vary; update as per actual fees
+  const bankCharges = {
+    SBI: {
+      issueSlabs: [
+        { min: 0, max: 5000, charge: 25 },
+        { min: 5001, max: 10000, charge: 50 },
+        { min: 10001, max: 100000, charge: 2.5 }, // charge in %, e.g. 2.5%
+        { min: 100001, max: Infinity, charge: 0.1 } // 0.1%
+      ],
+      cancelCharge: 50
+    },
+    HDFC: {
+      issueSlabs: [
+        { min: 0, max: 5000, charge: 29 },
+        { min: 5001, max: 10000, charge: 55 },
+        { min: 10001, max: 100000, charge: 2.5 }, // %
+        { min: 100001, max: Infinity, charge: 0.15 } // %
+      ],
+      cancelCharge: 50
+    },
+    ICICI: {
+      issueSlabs: [
+        { min: 0, max: 10000, charge: 25 },
+        { min: 10001, max: 50000, charge: 50 },
+        { min: 50001, max: Infinity, charge: 0.2 } // %
+      ],
+      cancelCharge: 75
+    },
+    Axis: {
+      issueSlabs: [
+        { min: 0, max: 10000, charge: 30 },
+        { min: 10001, max: 100000, charge: 2 },
+        { min: 100001, max: Infinity, charge: 0.125 } // %
+      ],
+      cancelCharge: 60
+    },
+    PNB: {
+      issueSlabs: [
+        { min: 0, max: 5000, charge: 20 },
+        { min: 5001, max: 10000, charge: 40 },
+        { min: 10001, max: 100000, charge: 2.75 }, // %
+        { min: 100001, max: Infinity, charge: 0.1 } // %
+      ],
+      cancelCharge: 50
+    }
+  };
+
+  function calculateCharges() {
+    const bank = document.getElementById('bank').value;
+    const type = document.getElementById('type').value;
+    const amount = Number(document.getElementById('amount').value);
+
+    const resultDiv = document.getElementById('result');
+    if (!amount || amount <= 0) {
+      resultDiv.textContent = 'Please enter a valid amount.';
+      return;
+    }
+
+    const chargesInfo = bankCharges[bank];
+    if (!chargesInfo) {
+      resultDiv.textContent = `Charges info not found for ${bank}`;
+      return;
+    }
+
+    if (type === 'cancel') {
+      resultDiv.textContent = `Cancellation Charges: ₹${chargesInfo.cancelCharge.toFixed(2)}`;
+      return;
+    }
+
+    // Calculate issue charges
+    let chargeAmount = 0;
+    for (let slab of chargesInfo.issueSlabs) {
+      if (amount >= slab.min && amount <= slab.max) {
+        if (slab.charge < 10) {
+          // charge as percentage
+          chargeAmount = (slab.charge / 100) * amount;
+        } else {
+          // fixed charge slab
+          chargeAmount = slab.charge;
+        }
+        break;
+      }
+    }
+
+    resultDiv.textContent = `Demand Draft Charges for ₹${amount}: ₹${chargeAmount.toFixed(2)}`;
+  }
+</script>
+</body>
+</html>
